@@ -1,0 +1,11 @@
+# Ignorar las carpetas pesadas de imágenes
+data/
+pruebas/
+
+# Ignorar archivos temporales y entornos virtuales
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+
+# Opcional: Si tus modelos pesan más de 100MB, descompártele la almohadilla abajo para ignorarlos:
+# modelo/modelo_cabello.keras
