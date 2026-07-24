@@ -2,6 +2,7 @@
 
 
 import os
+import sys
 import numpy as np
 import json
 from keras.preprocessing.image import load_img, img_to_array
@@ -29,7 +30,7 @@ else:
 def predict_image(file):
     if not os.path.exists(file):
         print(f"❌ Error: El archivo '{file}' no existe")
-        return
+        return None
 
     # Cargar y procesar imagen
     x = load_img(file, target_size=(altura, longitud))
@@ -42,25 +43,31 @@ def predict_image(file):
     resultado = prediccion[0]
     indice = np.argmax(resultado)
 
-    print(f"\nAnálisis para: {os.path.basename(file)}")
+    return {
+        "archivo": os.path.basename(file),
+        "probabilidades": resultado,
+        "indice": indice,
+        "clase": clases[indice],
+    }
+
+
+def print_prediction(prediccion):
+    if prediccion is None:
+        return
+
+    print(f"\nAnálisis para: {prediccion['archivo']}")
     print("-------------------------")
     print("Probabilidades:")
-    for i, prob in enumerate(resultado):
-        print(f" * {clases[i]}: {prob*100:.2f}%")
+    for clase, probabilidad in zip(clases, prediccion["probabilidades"]):
+        print(f" * {clase}: {probabilidad * 100:.2f}%")
 
     print("\nPredicción final:")
-    print(f"✅ Tipo de cabello: {clases[indice].upper()}\n")
+    print(f"✅ Tipo de cabello: {prediccion['clase'].upper()}\n")
 
-# Prueba dinámica
-
-#IMPORTANTE: Este sistema se va a eliminar para hacerlo con una interfaz gráfica, pero lo dejo comentado para que puedas probarlo directamente desde aquí si quieres. Solo descomenta las líneas y asegúrate de tener las imágenes en la carpeta 'pruebas' con los nombres correctos. Línea por línea por favor y para descomentar solo borra el # al inicio de cada línea, tambien puedes agregar tus propias imágenes siguiendo el mismo formato de nombres (ejemplo: 'pruebas/mi_imagen.jpg').
-
-#predict_image('pruebas/rizado.jpg')
-#predict_image('pruebas/afro.jpg')
-#predict_image('pruebas/liso.jpg')
-#predict_image('pruebas/liso2.jpg')
-#predict_image('pruebas/rasta.jpg')
-#predict_image('pruebas/ondulado.png')
-#predict_image('pruebas/ondulado2.jpg')
-#predict_image('pruebas/ondulado3.jpg')
-#predict_image('pruebas/ondulado4.jpg')
+# Ejecutar desde la terminal, por ejemplo:
+# python predecir.py pruebas/rizado.jpg
+if len(sys.argv) < 2:
+    print("Uso: python predecir.py <imagen> [<otra_imagen> ...]")
+else:
+    for ruta_imagen in sys.argv[1:]:
+        print_prediction(predict_image(ruta_imagen))
